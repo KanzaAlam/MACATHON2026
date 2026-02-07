@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient Record Updater</title>
+</head>
+<body>
+    <h1>Update Patient Record</h1>
+    <form id="updateForm">
+        <label for="patientId">Patient ID:</label><br>
+        <input type="text" id="patientId" required><br><br>
+        <label for="existingProfile">Existing Profile (JSON):</label><br>
+        <textarea id="existingProfile" rows="10" cols="50" required></textarea><br><br>
+        <label for="doctorNotes">New Doctor Notes:</label><br>
+        <textarea id="doctorNotes" rows="5" cols="50" required></textarea><br><br>
+        <button type="submit">Update Patient</button>
+    </form>
+    <h2>Updated Profile:</h2>
+    <pre id="result"></pre>
+    <script>
+        document.getElementById('updateForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const patientId = document.getElementById('patientId').value;
+            let existingProfile;
+            try {
+                existingProfile = JSON.parse(document.getElementById('existingProfile').value);
+            } catch (err) {
+                alert('Invalid JSON in existing profile');
+                return;
+            }
+            const doctorNotes = document.getElementById('doctorNotes').value;
+            const response = await fetch('/update_patient', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    patient_id: patientId,
+                    existing_profile: existingProfile,
+                    new_doctor_notes: doctorNotes
+                })
+            });
+            const result = await response.json();
+            document.getElementById('result').textContent = JSON.stringify(result, null, 2);
+        });
+    </script>
+</body>
+</html>
